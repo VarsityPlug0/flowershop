@@ -1,0 +1,15 @@
+{
+  "heroTag": "Fresh & Beautiful",
+  "heroTitle": "Flowers that\nspeak from\nthe heart",
+  "heroSubtitle": "Hand-crafted bouquets and arrangements delivered fresh to your door, for every occasion.",
+  "heroPrimaryBtn": "Shop Now",
+  "heroSecondaryBtn": "View All",
+  "heroImage": "https://images.unsplash.com/photo-1487530811015-780c1d06c5ef?w=700&q=80",
+  "bannerTitle": "Send flowers today",
+  "bannerSubtitle": "Free delivery on orders over $60",
+  "bannerBtn": "Shop the Collection",
+  "freeDeliveryThreshold": 60,
+  "deliveryFee": 9.99,
+  "storeName": "Bloom & Co",
+  "storeTagline": "Fresh Flowers Delivered"
+}
