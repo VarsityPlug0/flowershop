@@ -6,8 +6,8 @@ import DeleteButton from "./DeleteButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminProductsPage() {
-  const products = getProducts();
+export default async function AdminProductsPage() {
+  const products = await getProducts();
 
   return (
     <div className="p-8">

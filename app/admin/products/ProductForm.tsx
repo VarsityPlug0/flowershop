@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import type { Product } from "@/lib/products";
@@ -17,6 +17,8 @@ type Props = {
 export default function ProductForm({ initial = {}, mode, productId }: Props) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({
     name: initial.name ?? "",
     price: initial.price?.toString() ?? "",
@@ -28,6 +30,18 @@ export default function ProductForm({ initial = {}, mode, productId }: Props) {
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    const data = await res.json();
+    if (data.url) setForm((f) => ({ ...f, image: data.url }));
+    setUploading(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,15 +103,34 @@ export default function ProductForm({ initial = {}, mode, productId }: Props) {
           />
         </Field>
 
-        <Field label="Image URL" required>
-          <input
-            type="url"
-            value={form.image}
-            onChange={set("image")}
-            placeholder="https://images.unsplash.com/..."
-            required
-            className={input}
-          />
+        <Field label="Image" required>
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={form.image}
+                onChange={set("image")}
+                placeholder="https://images.unsplash.com/... or upload below"
+                required
+                className={input}
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                className="shrink-0 border border-stone-200 text-stone-600 hover:border-rose-300 hover:text-rose-500 px-4 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
+              >
+                {uploading ? "Uploading..." : "Upload"}
+              </button>
+            </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+          </div>
         </Field>
 
         {form.image && (

@@ -1,26 +1,45 @@
-import { getProducts, saveProducts, slugify } from "@/lib/data";
+import { createClient } from "@/lib/supabase-server";
+import { slugify } from "@/lib/data";
 import { NextRequest } from "next/server";
 
 export async function GET() {
-  return Response.json(getProducts());
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json(data);
 }
 
 export async function POST(req: NextRequest) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
   const body = await req.json();
-  const products = getProducts();
+  const { name, price, description, category, image, badge } = body;
 
-  const newProduct = {
-    id: Date.now().toString(),
-    name: body.name,
-    slug: slugify(body.name),
-    price: parseFloat(body.price),
-    description: body.description,
-    category: body.category,
-    image: body.image,
-    badge: body.badge || "",
-  };
+  if (!name?.trim() || !price || !description?.trim() || !category || !image?.trim()) {
+    return Response.json({ error: "Missing required fields" }, { status: 400 });
+  }
 
-  products.push(newProduct);
-  saveProducts(products);
-  return Response.json(newProduct, { status: 201 });
+  const { data, error } = await supabase
+    .from("products")
+    .insert({
+      name: name.trim(),
+      slug: slugify(name),
+      price: parseFloat(price),
+      description: description.trim(),
+      category,
+      image: image.trim(),
+      badge: badge || "",
+    })
+    .select()
+    .single();
+
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json(data, { status: 201 });
 }

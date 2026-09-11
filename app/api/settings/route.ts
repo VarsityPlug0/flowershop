@@ -1,19 +1,37 @@
-import { getSettings, saveSettings } from "@/lib/data";
+import { createClient } from "@/lib/supabase-server";
 import { NextRequest } from "next/server";
 
 export async function GET() {
-  return Response.json(getSettings());
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("settings")
+    .select("data")
+    .eq("id", 1)
+    .single();
+  return Response.json(data?.data ?? {});
 }
 
 export async function PUT(req: NextRequest) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
   const body = await req.json();
-  const current = getSettings();
   const updated = {
-    ...current,
     ...body,
-    freeDeliveryThreshold: parseFloat(body.freeDeliveryThreshold ?? current.freeDeliveryThreshold),
-    deliveryFee: parseFloat(body.deliveryFee ?? current.deliveryFee),
+    freeDeliveryThreshold: parseFloat(body.freeDeliveryThreshold ?? 60),
+    deliveryFee: parseFloat(body.deliveryFee ?? 9.99),
   };
-  saveSettings(updated);
-  return Response.json(updated);
+
+  const { data, error } = await supabase
+    .from("settings")
+    .update({ data: updated })
+    .eq("id", 1)
+    .select("data")
+    .single();
+
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json(data?.data);
 }

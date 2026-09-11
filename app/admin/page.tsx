@@ -3,9 +3,8 @@ import { getProducts, getSettings } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminDashboard() {
-  const products = getProducts();
-  const settings = getSettings();
+export default async function AdminDashboard() {
+  const [products, settings] = await Promise.all([getProducts(), getSettings()]);
 
   const totalValue = products.reduce((s, p) => s + p.price, 0);
   const categories = new Set(products.map((p) => p.category)).size;
@@ -13,12 +12,12 @@ export default function AdminDashboard() {
   return (
     <div className="p-8">
       <h1 className="text-2xl font-bold text-stone-900 mb-1">Dashboard</h1>
-      <p className="text-stone-400 text-sm mb-8">Overview of your flower store</p>
+      <p className="text-stone-400 text-sm mb-8">Overview of {settings.storeName}</p>
 
       <div className="grid grid-cols-3 gap-5 mb-10">
         <StatCard label="Total Products" value={products.length} />
         <StatCard label="Categories" value={categories} />
-        <StatCard label="Avg. Price" value={`$${(totalValue / products.length).toFixed(2)}`} />
+        <StatCard label="Avg. Price" value={`$${products.length ? (totalValue / products.length).toFixed(2) : "0.00"}`} />
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">

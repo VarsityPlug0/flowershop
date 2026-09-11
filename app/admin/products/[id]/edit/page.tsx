@@ -11,7 +11,8 @@ export default async function EditProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = getProducts().find((p) => p.id === id);
+  const products = await getProducts();
+  const product = products.find((p) => p.id === id);
   if (!product) notFound();
 
   return (
